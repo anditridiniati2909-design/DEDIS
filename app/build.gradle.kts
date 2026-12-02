@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -21,12 +22,11 @@ android {
 
     buildTypes {
         debug {
-            // BASE_URL default emulator (10.0.2.2 mengarah ke localhost mesin host)
-            // Untuk HP fisik: ganti dengan IP lokal Wi-Fi laptop (contoh: "http://192.168.1.10:8000/api/v1/")
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/api/v1/\"")
+            // BASE_URL diarahkan ke server hosting kelompok 2
+            buildConfigField("String", "BASE_URL", "\"https://kelompok2.tkj3a.my.id/api/v1/\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://api.posyandu-anggrek4.id/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"https://kelompok2.tkj3a.my.id/api/v1/\"")
             optimization {
                 enable = false
             }
@@ -74,6 +74,11 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
+
+    // Firebase Authentication (Register, Verifikasi Email, & Lupa Kata Sandi)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
