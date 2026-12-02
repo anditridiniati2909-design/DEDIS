@@ -37,6 +37,7 @@ keystore.properties
 # Hasil build (kirim lewat Google Drive, bukan GitHub)
 *.apk
 *.aab
+*.zip
 
 # ===== Laravel (backend/) =====
 backend/vendor/
