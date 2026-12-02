@@ -10,8 +10,8 @@ import androidx.compose.runtime.setValue
  */
 object AppState {
     // Sisi Orang Tua: anak yang sedang dipilih pada chip (default anak pertama)
-    var selectedChildIdOrangTua by mutableStateOf<Long?>(1L)
-    var selectedChildNameOrangTua by mutableStateOf("Aisyah Putri")
+    var selectedChildIdOrangTua by mutableStateOf<Long?>(null)
+    var selectedChildNameOrangTua by mutableStateOf("")
 
     // Sisi Kader: balita yang sedang dipilih dari Daftar Balita atau Hasil Scan QR
     var selectedBalitaIdKader by mutableStateOf<Long?>(null)
@@ -24,5 +24,13 @@ object AppState {
     // Flag penyegaran data otomatis saat kembali ke Daftar / Detail balita
     var shouldRefreshBalitaList by mutableStateOf(false)
     var shouldRefreshBalitaDetail by mutableStateOf(false)
+
+    // Prefill login orang tua & kader setelah pendaftaran berhasil
+    var registeredPhoneForLogin by mutableStateOf<String?>(null)
+    var registeredKaderPhoneForLogin by mutableStateOf<String?>(null)
+
+    // Pengaturan Tampilan & Bahasa Global
+    var isDarkMode by mutableStateOf(false)
+    var appLanguage by mutableStateOf("ID") // "ID" atau "EN"
 }
 
