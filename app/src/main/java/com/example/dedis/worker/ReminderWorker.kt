@@ -40,10 +40,10 @@ class ReminderWorker(
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_calendar)
             .setContentTitle("Pengingat Posyandu Anggrek 4 ($offsetLabel)")
-            .setContentText("$scheduleDate, 08.00 WITA. Jangan lupa bawa Buku KIA.")
+            .setContentText("$scheduleDate, 10.00 WITA - Selesai. Jangan lupa bawa Buku KIA.")
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("Posyandu Anggrek 4 ($offsetLabel), $scheduleDate, pukul 08.00 WITA di Balai Warga. Bawa Buku KIA dan kartu posyandu.")
+                    .bigText("Posyandu Anggrek 4 ($offsetLabel), $scheduleDate, pukul 10.00 WITA - Selesai di Balai Warga. Bawa Buku KIA dan kartu posyandu.")
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
