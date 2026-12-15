@@ -8,6 +8,7 @@ use App\Models\Child;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -34,30 +35,31 @@ class AuthController extends Controller
         $email = $validated['email'] ?? ($cleanPhone . '@dedis.posyandu');
         $role = $validated['role'] ?? 'orang_tua';
 
-        // Cek jika nomor HP sudah terdaftar
+        // Cek jika nomor HP atau email sudah terdaftar (cegah Account Takeover)
         $existingUser = User::where('phone', $cleanPhone)
             ->orWhere('phone', $validated['phone'])
             ->orWhere('email', $email)
             ->first();
 
         if ($existingUser) {
-            // Update password dan profil jika user mendaftar ulang
-            $existingUser->update([
-                'name' => $validated['name'],
-                'password' => Hash::make($validated['password']),
-                'role' => $role,
+            Log::warning('[DEDIS-SECURITY] Registrasi duplikat ditolak (potensi Account Takeover)', [
                 'phone' => $cleanPhone,
-            ]);
-            $user = $existingUser;
-        } else {
-            $user = User::create([
-                'name' => $validated['name'],
                 'email' => $email,
-                'password' => Hash::make($validated['password']),
-                'role' => $role,
-                'phone' => $cleanPhone,
+                'ip' => $request->ip(),
             ]);
+
+            return response()->json([
+                'message' => 'Nomor WhatsApp atau email sudah terdaftar. Silakan masuk atau gunakan Lupa Kata Sandi.'
+            ], 409);
         }
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $email,
+            'password' => Hash::make($validated['password']),
+            'role' => $role,
+            'phone' => $cleanPhone,
+        ]);
 
         // Jika ada nama balita, daftarkan balita ke buku register posyandu
         $child = null;
@@ -132,6 +134,12 @@ class AuthController extends Controller
             ->first();
 
         if (!$user || !Hash::check($password, $user->password)) {
+            Log::warning('[DEDIS-SECURITY] Percobaan login gagal', [
+                'identifier' => $identifier,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
             return response()->json([
                 'message' => 'Nomor WhatsApp atau kata sandi tidak cocok.'
             ], 401);
@@ -196,14 +204,22 @@ class AuthController extends Controller
             ], 404);
         }
 
-        // Verifikasi nama balita (case insensitive)
-        $childName = trim($validated['child_name']);
-        $child = Child::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($childName) . '%'])->first();
+        // Verifikasi identitas: Kader dicek berdasarkan nama lengkap, Orang Tua dicek berdasarkan nama balita
+        $verifyName = trim($validated['child_name']);
+        if ($user->role === 'kader') {
+            if (!str_contains(strtolower($user->name), strtolower($verifyName))) {
+                return response()->json([
+                    'message' => 'Nama kader tidak sesuai dengan akun yang terdaftar.'
+                ], 422);
+            }
+        } else {
+            $child = Child::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($verifyName) . '%'])->first();
 
-        if (!$child) {
-            return response()->json([
-                'message' => 'Nama balita tidak sesuai dengan data posyandu.'
-            ], 422);
+            if (!$child) {
+                return response()->json([
+                    'message' => 'Nama balita tidak sesuai dengan data posyandu.'
+                ], 422);
+            }
         }
 
         // Perbarui kata sandi user

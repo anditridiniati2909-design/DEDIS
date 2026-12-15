@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Child;
 use App\Models\Measurement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class ChildController extends Controller
@@ -199,10 +200,22 @@ class ChildController extends Controller
 
     /**
      * DELETE /api/v1/children/{id}
-     * Menghapus data balita
+     * Menghapus data balita (hanya diizinkan untuk Kader Posyandu)
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        if ($request->user()?->role !== 'kader') {
+            Log::warning('[DEDIS-SECURITY] Akses hapus balita ditolak', [
+                'user_id' => $request->user()?->id,
+                'role' => $request->user()?->role,
+                'child_id' => $id,
+                'ip' => $request->ip(),
+            ]);
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya Kader Posyandu yang dapat menghapus data balita.'
+            ], 403);
+        }
+
         $child = is_numeric($id) ? Child::find($id) : Child::where('name', $id)->first();
         if (!$child) {
             return response()->json(['message' => 'Data balita tidak ditemukan'], 404);
